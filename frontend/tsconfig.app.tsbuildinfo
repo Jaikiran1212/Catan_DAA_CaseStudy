@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/BenchmarkLab.tsx","./src/components/BrainInspector.tsx","./src/components/HexBoardSVG.tsx","./src/components/PlayerHud.tsx","./src/types/game.ts"],"version":"5.9.3"}
