@@ -1,0 +1,70 @@
+
+.replay{margin:auto;padding:0;border:none;border-radius:17px;width:min(1120px,96vw);height:min(790px,94dvh);max-width:98vw;max-height:96dvh;background:#fffaf0;color:#133747;box-shadow:0 24px 100px #041a33a0;font:14px/1.42 'Segoe UI',sans-serif}
+.replay::backdrop{background:#041c36b8;backdrop-filter:blur(4px)}
+.replayBody{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.replayTop,.playbar,.seg,.budget,.budget span,.bestRoute,.replayBanner{display:flex;align-items:center;gap:9px}
+.replayTop,.playbar{padding:13px 18px;flex-wrap:wrap}
+.replayTop h2{margin:0 auto 0 0;font:bold 25px Georgia}
+.replayTop{border-bottom:1px solid #dacfb9}
+.replay button,.replay select{background:#fffdf8;border:1px solid #d9d2bf;border-radius:8px;padding:6px 10px;min-height:35px;color:#173e4e;font-weight:600;cursor:pointer}
+.replay button:hover:enabled{background:#d8f6ef;transform:none;color:#124052}
+.replay button[aria-pressed=true],.replay .startReplay,.replay .startReplay:hover:enabled{background:#007773;color:white;border-color:#007773}
+.replay .startReplay{width:90px}
+.replayMain{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);min-height:0}
+.replayBoard{position:relative;background:radial-gradient(#238eb3,#095681);min-height:0;overflow:hidden}
+.reviewMap{position:absolute;inset:37px 0 45px;width:100%;height:calc(100% - 82px);pointer-events:none}
+.replayBanner,.budget{position:absolute;left:0;right:0;justify-content:center;color:#fff;font-weight:600}
+.replayBanner{top:8px;flex-wrap:wrap;font-size:13px}.replayBanner small{color:#cff3ff;font-weight:400}.replayBanner button{padding:2px 7px;min-height:24px;font-size:12px}
+.budget{bottom:9px;gap:12px;font-size:12px;flex-wrap:wrap}.reviewMap>div>div:first-child,.reviewMap>div>div:last-child{display:none}.reviewMap>div{padding:0}
+.replayInfo{overflow:auto;padding:17px;scrollbar-width:thin}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);font-size:12px;font-weight:600;text-align:center;color:#536b75}
+.metrics strong{display:block;font-size:22px;color:#12384b;font-variant-numeric:tabular-nums}
+.metrics div:last-child strong{color:#00756b}
+.stepNote{margin:13px 0;padding:13px 15px;border-left:4px solid #078878;background:#e1f4ed;border-radius:7px}
+.stepNote.undo{background:#ffead7;border-color:#c96032}
+.stepNote small,.replay h4{font-weight:bold;letter-spacing:.09em;text-transform:uppercase;font-size:11px}
+.replay h3{font-size:20px;font-weight:700;margin:1px 0 4px}
+.replay h4{margin:14px 0 7px}
+.replay .chain button{display:flex;justify-content:flex-start;gap:9px;margin-bottom:4px;min-height:29px;padding:3px 10px 3px 5px;font-size:13px}
+.chain button span{background:#dde7e6;border-radius:50%;min-width:21px}
+.chain button[aria-current=true]{border-color:#038c87;background:#d7f6f0}
+.chain b{margin-left:15px;color:#08776e}
+.branches{display:flex;flex-wrap:wrap;gap:5px}
+.replay .branches button{font-size:12px;padding:4px 8px;min-height:27px}
+.replay .branches .seen{color:#097465;background:#e0efe8}
+.bestRoute{margin:15px 0 10px;padding:10px;border-radius:8px;background:#ffedbd;font-weight:600}
+.replay summary{cursor:pointer;font-weight:600}.replay details{margin-bottom:10px}
+.playbar{border-top:1px solid #ded4bd}.playbar input{flex:1;accent-color:#007773;min-width:80px}.playbar small{font-variant-numeric:tabular-nums}
+@media(max-width:800px){.replayMain{display:block;overflow:auto}.replayBoard{height:49vh;min-height:330px}.replayTop,.playbar{padding:7px;gap:4px}.replayTop h2{font-size:19px}.replay button,.replay select{padding:4px 6px;font-size:12px}.playbar input{order:-1;flex-basis:100%}.replayInfo{padding:10px}}
+
+@media(prefers-reduced-motion:no-preference){
+ .replayPin:last-child circle{animation:tracePulse .44s ease-out}
+}
+@keyframes tracePulse{from{stroke-width:15;stroke-opacity:.35}to{stroke-width:3;stroke-opacity:1}}
+.replay{width:min(1500px,97vw);height:min(930px,96dvh)}
+.replayMain{grid-template-columns:minmax(0,1.45fr) minmax(315px,1fr) minmax(300px,.94fr)}
+.tracePanel{min-height:0;display:grid;grid-template-rows:auto minmax(90px,1fr) auto auto;padding:10px 13px 14px;gap:7px;background:#f6f2e9;border-left:1px solid #ddd5c3}
+.traceHead,.rejectReason{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.traceHead{font-size:12px;color:#385262}
+.traceHead h4{margin:0;font-size:13px}
+.traceHead button{min-height:26px;padding:3px 9px}
+.traceList{overflow:auto;scrollbar-width:thin;background:#fffefa;border-radius:8px}
+.traceList button{display:grid;grid-template-columns:3.2em 4.8em 1fr;align-items:center;gap:3px;text-align:left;padding:7px 5px;width:100%;min-height:34px;border:none;border-bottom:1px solid #e8e4d8;border-radius:0;font-size:12px;background:transparent}
+.traceList small{font:11px monospace;color:#576f79;text-align:right;padding-right:6px}
+.traceList button.future{font-weight:400;color:#60707a}
+.traceList button[aria-current=step]{background:#c4eee4;box-shadow:inset 4px 0 #008579}
+.traceList b{color:#006e67}
+.traceList b[data-event=Undo],.traceList b[data-event=Limit],.traceList b[data-event="Dead end"]{color:#ac4526}
+.traceList b[data-event=Best]{color:#925c03}
+.traceCode{border-radius:9px;background:#0f3142;color:#d5f4fb;font:clamp(11px,.94vw,14px)/1.55 Consolas,monospace;white-space:pre;padding:8px 0;overflow:auto}
+.traceCode i{display:inline-block;width:2.4em;text-align:center;opacity:.65;font-style:normal}
+.traceCode .executing{background:#ffdf8c;color:#102d35;font-weight:bold}
+.replay .stepNote details{margin:9px 0 0;border-top:1px solid #173e4e25;padding-top:6px;font-size:13px}
+.equation{font:bold 16px/1.6 Consolas,monospace;color:#006960}
+.replay .stepNote p{margin:0}
+.replay button:disabled{cursor:default;opacity:.5}
+@media(max-width:1050px){.replayMain{grid-template-columns:1fr 1fr;overflow:auto;grid-template-rows:minmax(390px,1fr) auto}.tracePanel{grid-column:1/-1;height:500px}.replayInfo{padding:10px}}
+@media(max-width:800px){.tracePanel{height:540px}.traceList button{font-size:13px}}
+
+.reviewMarkers .candidatePin{pointer-events:all;cursor:pointer}
+.candidatePin:hover circle{fill:#fff;stroke:#00b6a8;stroke-width:5}
