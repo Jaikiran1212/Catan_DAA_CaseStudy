@@ -50,6 +50,55 @@ PlanResult verify(PlanRequest req) {
     return got;
 }
 
+// Reconstruct every reported state independently, including inside the
+// recursion. Checking the original request alone misses sibling leakage.
+void checkTrace(PlanRequest req, bool expectMixed) {
+    req.preference = Preference::Expansion;
+    long long visits = 0, rejected = 0, roads = 0, settlements = 0, leaves = 0;
+    std::vector<Action> stack;
+    int best = 0;
+    auto got = traceBacktrackingRoad(req, [&](const RoadStep& step) {
+        if (step.event == RoadEvent::Visit) {
+            ++visits;
+            if (!step.path.empty()) stack.push_back(step.path.back());
+        } else if (step.event == RoadEvent::Undo) {
+            CHECK(step.action && !stack.empty());
+            CHECK(stack.back().type == step.action->type && stack.back().id == step.action->id);
+            if (step.action->type == ActionType::Road) ++roads;
+            else ++settlements;
+            stack.pop_back();
+        } else if (step.event == RoadEvent::Reject) {
+            CHECK(step.action && !isLegal(step.state, req.player, *step.action));
+            ++rejected;
+        } else if (step.event == RoadEvent::DeadEnd) {
+            ++leaves;
+        }
+        CHECK(stack.size() == step.path.size());
+        auto expected = req.state;
+        for (std::size_t i = 0; i < stack.size(); ++i) {
+            CHECK(stack[i].id == step.path[i].id && stack[i].type == step.path[i].type);
+            CHECK(applyAction(expected, req.player, stack[i]));
+        }
+        CHECK(expected.hands == step.state.hands);
+        CHECK(expected.edgeOwner == step.state.edgeOwner);
+        CHECK(expected.vertexOwner == step.state.vertexOwner);
+        CHECK(expected.vertexLevel == step.state.vertexLevel);
+        CHECK(scorePlan(req, stack, expected) == step.score);
+        CHECK(step.bestScore >= best);
+        best = step.bestScore;
+    });
+    CHECK(stack.empty() && visits == got.stats.visited && rejected == got.stats.rejected);
+    CHECK(roads + settlements == visits - 1 && best == got.score);
+    if (expectMixed) CHECK(roads > 0 && settlements > 0);
+    else CHECK(leaves > 0);
+    const auto normal = verify(req);
+    CHECK(normal.score == got.score && normal.plan.size() == got.plan.size());
+    CHECK(normal.stats.visited == visits && normal.stats.rejected == rejected);
+    for (std::size_t i = 0; i < got.plan.size(); ++i) {
+        CHECK(normal.plan[i].type == got.plan[i].type && normal.plan[i].id == got.plan[i].id);
+    }
+}
+
 int main() {
     constexpr int p = 2;
     PlanRequest req{makeGame(29), p, Preference::Settlement, 2};
@@ -105,7 +154,14 @@ int main() {
     s = open;
     s.hands[p] = {3, 3, 2, 2, 0};
     req.horizon = 3;
-    verify(req); // both action types available in descendants
+    s.hands[p][Ore] = 2; // untouched even while paying for settlements
+    s.hands[1] = {1, 2, 3, 4, 5};
+    checkTrace(req, true);
+    s.hands[p] = {1, 1, 0, 0, 2}; // every sibling must reuse the last pair
+    checkTrace(req, false);
+    CHECK(verify(req).stats.visited > 2);
+    s.hands[p][Brick] = 0;
+    checkTrace(req, false);
     req.player = -1;
     CHECK(planBacktrackingRoad(req).plan.empty());
     std::puts("Road planner checks passed");
