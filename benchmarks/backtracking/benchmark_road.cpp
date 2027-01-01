@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 using namespace catanlan;
 
@@ -43,7 +44,36 @@ void run(PlannerFn planner, const PlanRequest& req) {
         s.boundPruned, warm.score);
 }
 
-int main() {
+// Export separately so CSV formatting never enters the benchmark samples.
+void trace(int depth) {
+    const auto req = fixture(depth);
+    long long step = 0;
+    std::puts("step,event,depth,move,id,v1,v2,brick,lumber,wool,grain,ore,score,best");
+    traceBacktrackingRoad(req, [&](const RoadStep& row) {
+        const char* names[] = {"visit", "improve", "reject", "limit", "dead_end", "undo"};
+        const Action* a = row.action;
+        if (!a && !row.path.empty()) a = &row.path.back();
+        const bool road = a && a->type == ActionType::Road;
+        const auto& h = row.state.hands[req.player];
+        std::printf("%lld,%s,%zu,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
+            ++step, names[static_cast<int>(row.event)], row.path.size(),
+            road ? "road" : a ? "settlement" : "root", a ? a->id : -1,
+            road ? req.state.board.edges[a->id][0] : -1,
+            road ? req.state.board.edges[a->id][1] : -1,
+            h[Brick], h[Lumber], h[Wool], h[Grain], h[Ore], row.score, row.bestScore);
+    });
+}
+
+int main(int argc, char** argv) {
+    if (argc == 3 && std::strcmp(argv[1], "--trace") == 0 &&
+        std::strlen(argv[2]) == 1 && argv[2][0] >= '0' && argv[2][0] <= '4') {
+        trace(argv[2][0] - '0');
+        return 0;
+    }
+    if (argc != 1) {
+        std::fprintf(stderr, "Usage: benchmark_road [--trace 0..4]\n");
+        return 2;
+    }
     std::puts("depth,median_us,visited,expanded,evaluated,rejected,pruned,score,legal");
     for (int depth : {2, 3, 4}) run(planBacktrackingRoad, fixture(depth));
 }

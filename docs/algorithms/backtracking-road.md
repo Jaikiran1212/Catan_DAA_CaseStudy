@@ -84,9 +84,58 @@ and rescoring.
 
 | Depth | Median µs | Visited | Expanded | Evaluated | Rejected | Bound pruned | Score | Legal |
 |---:|---:|---:|---:|---:|---:|---:|---:|:---|
-| 2 | 21.50 | 10 | 3 | 10 | 369 | 0 | 133 | Yes |
-| 3 | 62.70 | 43 | 10 | 43 | 1218 | 0 | 207 | Yes |
-| 4 | 278.70 | 230 | 43 | 230 | 5189 | 0 | 271 | Yes |
+| 2 | 23.20 | 10 | 3 | 10 | 369 | 0 | 133 | Yes |
+| 3 | 67.70 | 43 | 10 | 43 | 1218 | 0 | 207 | Yes |
+| 4 | 299.50 | 230 | 43 | 230 | 5189 | 0 | 271 | Yes |
 
 Evaluated includes the empty plan and all other prefixes. Expanded counts
 nodes that enter the candidate loop, even when every action is rejected.
+
+
+## Review 1 — interpreting the benchmark
+
+The depth-4 run visited 230 states, about 5.35 times the 43 at depth 3.
+Its median runtime increased about 4.42 times. The best score rose from
+207 to 271. These ratios describe this fixture and machine. They do not
+predict runtime on other boards.
+
+At depth 4, each of 43 expanded states checks 54 vertices and 72 edges.
+That gives 5,418 attempts. Subtracting 5,189 illegal moves leaves 229
+successful builds. Adding the root explains all 230 visits. Each successful
+build has a matching undo. A rejected move never changes the board.
+
+## Exporting a road search
+
+From the repository root, in an x64 Visual Studio Developer Command Prompt, run
+
+```bat
+cl /nologo /O2 /std:c++17 /EHsc /Iengine/include benchmarks/backtracking/benchmark_road.cpp algorithms/backtracking/road_planner.cpp engine/src/board.cpp engine/src/planning.cpp /Fe:benchmark_road.exe
+benchmark_road.exe
+benchmark_road.exe --trace 2 > road-trace.csv
+cl /nologo /O2 /std:c++17 /EHsc /Iengine/include tests/backtracking/test_road_planner.cpp algorithms/backtracking/road_planner.cpp engine/src/board.cpp engine/src/planning.cpp /Fe:test_road.exe
+test_road.exe
+```
+
+The optional trace accepts a depth from 0 through 4. The normal benchmark
+runs without an observer. CSV output and callback time are excluded from
+the timings above. The existing planner function still fits PlannerFn.
+
+- `visit` shows the current path's score before comparison. An `improve`
+  row records a new incumbent, including a winning tie-break.
+- `reject` identifies an illegal candidate at the current depth.
+- `limit` marks the horizon. A `dead_end` has depth remaining but no legal moves.
+- `undo` identifies the removed move. The depth, hand and score already
+  describe the restored parent. The best score persists.
+- Road endpoints are vertex IDs. A value of −1 indicates an inapplicable field.
+
+For a short demonstration, filter out reject rows and retain the original
+step numbers. In the depth-2 trace, steps 114–117 show road 2 connecting
+vertices 1 and 4. Brick and lumber each fall from 3 to 2. The score reaches
+43. Undo restores both counts to 3 and the parent score to −1, while the
+best stays 43. Step 121 tries road 6 from that same parent and scores 63.
+
+The restoration test rebuilds the active path from the original board on
+every event and compares all hands, road owners, building owners and levels.
+A second case gives the player just one brick and one lumber. Sibling
+branches must reuse that pair. The test also checks the traced result against
+the ordinary planner and the independent copy-per-child search.
