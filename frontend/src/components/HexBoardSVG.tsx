@@ -3,6 +3,7 @@ import { Eye, Flame, Route, Share2, ShieldAlert } from "lucide-react";
 import { AITraceEntry, GameState } from "../types/game";
 
 interface Props {
+  children?: React.ReactNode;
   state: GameState;
   buildMode: "NONE" | "OUTPOST" | "LINK" | "TOLL";
   selectedTrace: AITraceEntry | null;
@@ -27,6 +28,7 @@ export const HexBoardSVG: React.FC<Props> = ({
   selectedTrace,
   onClickVertex,
   onClickEdge,
+  children,
 }) => {
   const [xrayPipHeatmap, setXrayPipHeatmap] = useState(false);
   const [xrayDijkstra, setXrayDijkstra] = useState(true);
@@ -315,6 +317,7 @@ export const HexBoardSVG: React.FC<Props> = ({
               />
             );
           })}
+          {children}
         </svg>
       </div>
 
