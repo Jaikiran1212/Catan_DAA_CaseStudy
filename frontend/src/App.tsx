@@ -8,13 +8,14 @@ import {
   PlusCircle,
   Zap,
 } from "lucide-react";
+import { Replay } from "./Replay";
 import { BenchmarkLab } from "./components/BenchmarkLab";
 import { BrainInspector } from "./components/BrainInspector";
 import { HexBoardSVG } from "./components/HexBoardSVG";
 import { PlayerHud } from "./components/PlayerHud";
 import { AITraceEntry, GameState, playSynthSFX } from "./types/game";
 
-const API_BASE = "https://10513km5-8000.inc1.devtunnels.ms";
+const API_BASE = "http://localhost:8000";
 const WS_BASE = "ws://localhost:8000";
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
   const [buildMode, setBuildMode] = useState<"NONE" | "OUTPOST" | "LINK" | "TOLL">("NONE");
   const [selectedTrace, setSelectedTrace] = useState<AITraceEntry | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [showReplay, setShowReplay] = useState(false);
   const [rulebookOpen, setRulebookOpen] = useState(false);
 
   // Lobby inputs
@@ -158,6 +160,10 @@ export default function App() {
             <option value="FINAL_TIEBREAKER">Round 10: Final Tie-Breaker</option>
           </select>
 
+          <button disabled={!gameState} onClick={() => setShowReplay(true)}
+            className="rounded-lg bg-teal-700 px-3 py-1.5 text-white">
+            Visualize backtracking
+          </button>
           <button
             onClick={() => setRulebookOpen(true)}
             className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5"
@@ -166,6 +172,7 @@ export default function App() {
           </button>
         </div>
       </header>
+      {showReplay && gameState && <Replay live={gameState} close={() => setShowReplay(false)} />}
 
       {/* Error / Event Toast */}
       {toast && (
